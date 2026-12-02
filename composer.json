@@ -127,10 +127,7 @@
     "psr-4": {
       "App\\": "web/app/themes/gds/app/",
       "GeneroWoo\\Woocommerce\\": "web/app/plugins/genero-woocommerce/src/"
-    },
-    "classmap": [
-      "config/composer/Dropins.php"
-    ]
+    }
   },
   "extra": {
     "dropin-paths": {
@@ -193,7 +190,6 @@
   },
   "scripts": {
     "post-create-project-cmd": "Generoi\\Robo\\Composer\\ComposerScript::postCreateProject",
-    "post-install-cmd": "Genero\\Composer\\Dropins::place",
     "post-update-cmd": "php -r \"if (is_executable('vendor/bin/cghooks')) exec('vendor/bin/cghooks update');\"",
     "test": [
       "@composer validate --no-check-all",
