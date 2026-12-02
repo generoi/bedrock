@@ -17,10 +17,8 @@ mutagen_enabled: false
 composer_version: "2"
 use_dns_when_possible: true
 performance_mode: none
-# This project's own database, whatever a copied .env says: Bedrock loads .env
-# immutably, so the container's DATABASE_URL wins over the file's.
-web_environment:
-  - DATABASE_URL=mysql://db:db@db:3306/db
+web_environment: []
+#  WP_HOME=/var/www
 nodejs_version: "22"
 corepack_enable: true
 provider: default
