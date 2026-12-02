@@ -53,8 +53,10 @@ class Assets
                     default => get_parent_theme_file_uri($buildPath),
                 };
 
-                // Auto-append ?v= for images and SVGs (not handled by wp_enqueue_*)
-                if (preg_match('#^(images|svgs)/#', $this->assetPath)) {
+                // Cache-bust anything the manifest knows about, except scripts
+                // and stylesheets: those go to wp_enqueue_* with version(), and
+                // WordPress appends its own ?ver=.
+                if (! preg_match('#\.(js|css)$#', $this->assetPath)) {
                     $hash = $this->manifestData[$this->assetPath]['hash'] ?? null;
 
                     if ($hash) {
@@ -96,7 +98,13 @@ class Assets
                     return $deps;
                 }
 
-                $assetFile = preg_replace('/\.js$/', '.asset.php', $this->path());
+                // Only scripts have a sibling .asset.php; requiring anything
+                // else would echo the file into the response.
+                if (! str_ends_with($this->assetPath, '.js')) {
+                    return [];
+                }
+
+                $assetFile = substr_replace($this->path(), '.asset.php', -strlen('.js'));
 
                 if (! file_exists($assetFile)) {
                     return [];
