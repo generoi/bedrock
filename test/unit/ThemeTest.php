@@ -20,23 +20,28 @@ class ThemeTest extends WP_UnitTestCase
 
     public function test_theme_scripts_load_deferred_not_as_modules()
     {
-        $tag = apply_filters('script_loader_tag', '<script src="https://example.test/a.js" id="gds-a-js"></script>', 'gds-a', 'https://example.test/a.js');
-        $this->assertStringContainsString('<script defer ', $tag);
-        $this->assertStringNotContainsString('type="module"', $tag);
+        wp_register_script('gds-defer-test', 'https://example.test/a.js', [], null);
+        wp_register_script('other-defer-test', 'https://example.test/b.js', [], null);
+        do_action('wp_enqueue_scripts');
 
-        $async = apply_filters('script_loader_tag', '<script async src="https://example.test/b.js" id="gds-b-js"></script>', 'gds-b', 'https://example.test/b.js');
-        $this->assertStringNotContainsString('defer', $async);
+        $this->assertSame('defer', wp_scripts()->get_data('sage/app.js', 'strategy'));
+        $this->assertSame('defer', wp_scripts()->get_data('gds-defer-test', 'strategy'));
+        $this->assertFalse(wp_scripts()->get_data('other-defer-test', 'strategy'), 'other plugins\' scripts are left alone');
+
+        $html = get_echo('wp_print_scripts', ['gds-defer-test']);
+        $this->assertMatchesRegularExpression('/<script[^>]*\sdefer[^>]*src="https:\/\/example\.test\/a\.js/', $html);
+        $this->assertStringNotContainsString('type="module"', $html);
     }
 
-    public function test_printed_theme_script_keeps_inline_scripts_classic()
+    public function test_async_theme_scripts_stay_async()
     {
-        wp_register_script('gds-print-test', 'https://example.test/c.js', [], null);
-        wp_add_inline_script('gds-print-test', 'window.gdsPrintTest = 1;', 'before');
+        foreach (config('assets.async_scripts') as $handle) {
+            wp_register_script($handle, "https://example.test/{$handle}", [], null);
+        }
+        do_action('wp_enqueue_scripts');
 
-        $html = get_echo('wp_print_scripts', ['gds-print-test']);
-
-        $this->assertMatchesRegularExpression('/<script(?![^>]*\sdefer)[^>]*>(?:(?!<\/script>).)*window\.gdsPrintTest = 1;/s', $html, 'the inline script is not deferred');
-        $this->assertSame(1, preg_match_all('/<script[^>]*\sdefer[\s>][^>]*src="https:\/\/example\.test\/c\.js[?"]/', $html), 'the src tag is deferred once');
-        $this->assertStringNotContainsString('type="module"', $html);
+        foreach (config('assets.async_scripts') as $handle) {
+            $this->assertFalse(wp_scripts()->get_data($handle, 'strategy'), "{$handle} isn't deferred");
+        }
     }
 }
