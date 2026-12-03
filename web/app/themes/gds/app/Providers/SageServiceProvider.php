@@ -38,7 +38,10 @@ class SageServiceProvider extends BaseSageServiceProvider
      * Real ES modules are enqueued with wp_enqueue_script_module(), which core
      * prints after the import map. Late on wp_enqueue_scripts: blocks register
      * their view scripts on init, the theme enqueues its own before this, and
-     * the head prints after.
+     * the head prints after. Handles in assets.async_scripts and
+     * assets.deferred_scripts are left out: AsyncLoaderServiceProvider adds
+     * their attribute, and a second `defer` makes Chrome drop the nonce of a
+     * script with a duplicated attribute, so the CSP blocks it.
      */
     public function deferThemeScripts(): void
     {
@@ -48,6 +51,7 @@ class SageServiceProvider extends BaseSageServiceProvider
                 (str_starts_with($handle, 'sage/') || str_starts_with($handle, 'gds-'))
                 && ! $scripts->get_data($handle, 'strategy')
                 && ! in_array($handle, config('assets.async_scripts'))
+                && ! in_array($handle, config('assets.deferred_scripts'))
             ) {
                 $scripts->add_data($handle, 'strategy', 'defer');
             }
