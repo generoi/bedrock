@@ -5,6 +5,7 @@ use App\Csp\Cookiebot;
 use App\Csp\GoogleAds;
 use App\Csp\GoogleTagManagerPreview;
 use App\Csp\LocalEnvironment;
+use App\Csp\MetaPixel;
 use App\Csp\SampleContent;
 use App\Csp\Security;
 use App\Csp\WordPress;
@@ -14,7 +15,6 @@ use Spatie\Csp\Presets\AdobeFonts;
 use Spatie\Csp\Presets\GoogleAnalytics;
 use Spatie\Csp\Presets\GoogleFonts;
 use Spatie\Csp\Presets\GoogleTagManager;
-use Spatie\Csp\Presets\MetaPixel;
 use Spatie\Csp\Presets\Vimeo;
 
 return [
