@@ -313,3 +313,41 @@ add_action('admin_footer', function () {
     </script>
     <?php
 });
+
+/**
+ * Default Postmark sender address when Postmark is enabled without one.
+ *
+ * Enabling Postmark (especially on a multisite subsite) without filling in
+ * sender_address sends an empty From header and fails with Postmark API 422
+ * ("Invalid 'From' value"). Fall back to POSTMARK_SENDER_ADDRESS, the main
+ * site's configured sender_address, or no-reply@<root-domain>.
+ */
+add_filter('option_postmark_settings', function ($settings) {
+    $decoded = json_decode((string) $settings, true);
+    if (! is_array($decoded) || empty($decoded['enabled']) || trim((string) ($decoded['sender_address'] ?? '')) !== '') {
+        return $settings;
+    }
+
+    $sender = trim((string) env('POSTMARK_SENDER_ADDRESS'));
+    if ($sender === '' && is_multisite() && get_current_blog_id() !== get_main_site_id()) {
+        $main = json_decode((string) get_blog_option(get_main_site_id(), 'postmark_settings'), true);
+        if (is_array($main)) {
+            $sender = trim((string) ($main['sender_address'] ?? ''));
+        }
+    }
+    if ($sender === '') {
+        $host = preg_replace('/^www\./i', '', (string) wp_parse_url(network_home_url(), PHP_URL_HOST));
+        if ($host !== '') {
+            $sender = 'no-reply@'.$host;
+        }
+    }
+
+    if ($sender === '') {
+        return $settings;
+    }
+
+    $decoded['sender_address'] = $sender;
+    $decoded['force_from'] = 1;
+
+    return wp_json_encode($decoded);
+});
