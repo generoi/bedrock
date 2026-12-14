@@ -22,6 +22,8 @@ jobs:
     with:
       environment: 'staging'
       log_level: ${{ inputs.log_level }}
+      # CI: Test is required on PRs and direct pushes to the default branch are blocked.
+      run_tests: false
   e2e:
     needs: deploy
     uses: ./.github/workflows/e2e.yml
