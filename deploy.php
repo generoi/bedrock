@@ -152,7 +152,6 @@ task('cache:clear', [
     'cache:clear:kinsta',
     'cache:clear:cachetags',
     'cache:clear:wp:objectcache',
-    'cache:clear:wp:acorn',
 ]);
 
 task('deploy:update_code', function () {
@@ -169,5 +168,6 @@ task('deploy', [
 ]);
 
 after('deploy:failed', 'deploy:unlock');
+before('deploy:symlink', 'cache:wp:acorn:release');
 after('deploy:symlink', 'cache:clear');
 after('rollback', 'cache:clear');
