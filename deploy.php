@@ -45,7 +45,7 @@ set('rsync', [
     'include-file' => false,
     'filter-file' => false,
     'filter-perdir' => false,
-    'flags' => 'rv',
+    'flags' => 'rcz',
     'options' => ['delete', 'links', 'chmod=u+w'],
     'timeout' => 3600,
 ]);
