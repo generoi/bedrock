@@ -91,10 +91,25 @@ add_filter('gform_file_path_pre_delete_file', function ($path, $url) {
         return $path;
     }
     $root = \GFFormsModel::get_upload_url_root();
+    if (! $root || ! str_starts_with((string) $url, $root)) {
+        return $path;
+    }
 
-    return $root && str_starts_with((string) $url, $root)
-        ? \GFFormsModel::get_upload_root().rawurldecode(substr((string) $url, strlen($root)))
-        : $path;
+    $relative = rawurldecode(substr((string) $url, strlen($root)));
+    if (str_contains($relative, "\0") || str_contains($relative, '..')) {
+        return $path;
+    }
+
+    $uploadRoot = realpath(\GFFormsModel::get_upload_root());
+    $resolved = $uploadRoot !== false
+        ? realpath($uploadRoot.DIRECTORY_SEPARATOR.ltrim($relative, '/\\'))
+        : false;
+
+    if ($resolved === false || ! str_starts_with($resolved, $uploadRoot.DIRECTORY_SEPARATOR)) {
+        return $path;
+    }
+
+    return $resolved;
 }, 10, 2);
 
 /**
