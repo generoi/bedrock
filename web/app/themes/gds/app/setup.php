@@ -50,7 +50,10 @@ add_action('enqueue_block_editor_assets', function () {
 
 add_action('enqueue_block_assets', function () {
     if (is_admin()) {
-        wp_enqueue_style('sage/googlefonts.css', app(GoogleFonts::class)->load()->url(), [], null);
+        // The cached fonts.css URL is root-relative, which wp_enqueue_style()
+        // would resolve against site_url() (/wp), so make it absolute.
+        $fonts = app(GoogleFonts::class)->load()->url();
+        wp_enqueue_style('sage/googlefonts.css', str_starts_with($fonts, '/') ? home_url($fonts) : $fonts, [], null);
         $editorOverrides = Assets::asset('editor-overrides.css');
         wp_enqueue_style('sage/editor-overrides.css', $editorOverrides->uri(), [], $editorOverrides->version());
     }
