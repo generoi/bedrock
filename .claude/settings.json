@@ -16,7 +16,14 @@
       "mcp__kinsta__kinsta_dns_records_update",
       "mcp__kinsta__kinsta_domains_set-primary",
       "mcp__kinsta__kinsta_environments_redirects_update",
-      "mcp__kinsta__kinsta_environments_ssh_ip-allowlist"
+      "mcp__kinsta__kinsta_environments_ssh_ip-allowlist",
+      "mcp__kinsta__kinsta_dns_records_delete",
+      "mcp__kinsta__kinsta_domains_delete",
+      "mcp__kinsta__kinsta_environments_ssh_ip-allowlist_update",
+      "mcp__kinsta__kinsta_environments_push",
+      "mcp__kinsta__kinsta_environments_delete",
+      "mcp__kinsta__kinsta_sites_delete",
+      "mcp__kinsta__kinsta_backups_restore"
     ]
   },
   "enableAllProjectMcpServers": true,
