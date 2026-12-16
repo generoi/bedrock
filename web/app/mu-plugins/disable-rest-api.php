@@ -42,6 +42,14 @@ add_filter('rest_authentication_errors', function ($access) {
         return $access;
     }
 
+    // Core's Backbone client (wp-api.js, loaded in wp-admin by Yoast) fetches
+    // the /wp/v2 schema without a nonce, so core has already treated it as
+    // anonymous. Let that one read-only route through for a valid login
+    // cookie; anonymous visitors stay blocked.
+    if ($route === '/wp/v2' && wp_validate_auth_cookie('', 'logged_in')) {
+        return $access;
+    }
+
     if (! is_user_logged_in()) {
         $message = apply_filters('disable_wp_rest_api_error', __('REST API restricted to authenticated users.', 'disable-wp-rest-api'));
 
