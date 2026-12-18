@@ -23,6 +23,9 @@ class WordPress implements Preset
             // Allow embedded base64 encoded fonts and images
             ->add(Directive::FONT, Scheme::DATA)
             ->add(Directive::IMG, Scheme::DATA)
+            // Core's file block previews a PDF in an <object>. 'self' still
+            // refuses an injected one pointing at another host.
+            ->add(Directive::OBJECT, Keyword::SELF)
             ->add(Directive::UPGRADE_INSECURE_REQUESTS, Value::NO_VALUE);
 
         // Propagate trust for scripts with a nonce. Frontend only: wp-admin's
