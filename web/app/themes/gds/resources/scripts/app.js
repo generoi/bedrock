@@ -25,4 +25,13 @@ ready(() => {
   }
 });
 
+// Gravity Forms' buttons, without the inline onclick the CSP blocks
+// (app/filters.php). A click a site's own handler took is left to it.
+document.addEventListener('click', (event) => {
+  const button = event.target.closest?.('[data-gform-submit]');
+  if (button && !event.defaultPrevented) {
+    window.gform?.submission?.handleButtonClick(button);
+  }
+});
+
 if (import.meta.webpackHot) import.meta.webpackHot.accept(console.error);
