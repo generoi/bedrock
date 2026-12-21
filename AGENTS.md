@@ -11,7 +11,7 @@ the project's machine name, so keep that placeholder in hostnames and paths.
 - Site: `https://gdsbedrock.ddev.site` (a worktree: `https://<branch>--gdsbedrock.ddev.site`, see README). Production `https://gdsbedrock.kinsta.cloud`, staging `https://stg-gdsbedrock-staging.kinsta.cloud`
 - Clone into a directory named `gdsbedrock`: `.ddev/config.yaml` has no `name:`, so the DDEV project and hostname follow the directory
 - Pull the database: `./vendor/bin/robo db:pull @production`. Remote aliases: `wp-cli.yml`
-- PHP 8.5 (DDEV); run Composer scripts in DDEV (`ddev composer …`) when the host PHP is older
+- PHP 8.5 (`config.platform.php`). Composer runs on the host, `ddev` only for commands that need WordPress or the database: `.claude/rules/shared/wp-cli.md`
 
 ## Build, lint, test
 - pnpm workspaces: `gds`, `genero-woocommerce`. Build one with `pnpm --filter gds run build` (watch: `run start`), all with `pnpm run build`. Not `-w`: in pnpm that means the workspace root
