@@ -18,6 +18,8 @@ class WordPress implements Preset
             ->add(Directive::FRAME, Keyword::SELF)
             // There's no filter for inline styles in WordPress.
             ->add(Directive::STYLE, Keyword::UNSAFE_INLINE)
+            // Necessary for Gravity Forms inline event handlers.
+            ->add(Directive::SCRIPT_ATTR, Keyword::UNSAFE_INLINE)
             // Allow self hosted fonts
             ->add(Directive::FONT, Keyword::SELF)
             // Allow embedded base64 encoded fonts and images

@@ -73,26 +73,6 @@ add_filter('wp_kses_allowed_html', function (array $tags) {
 add_filter('gform_disable_css', '__return_true');
 
 /**
- * The CSP's nonce blocks inline event handlers, so Gravity Forms' buttons
- * swap their `onclick` for `data-gform-submit` and resources/scripts/app.js
- * makes the same call. Priority 20, after a site's own button filter.
- */
-$gformButton = function (string $button): string {
-    $html = new \WP_HTML_Tag_Processor($button);
-    while ($html->next_tag()) {
-        if ($html->get_attribute('onclick') === 'gform.submission.handleButtonClick(this);') {
-            $html->remove_attribute('onclick');
-            $html->set_attribute('data-gform-submit', true);
-        }
-    }
-
-    return $html->get_updated_html();
-};
-foreach (['gform_submit_button', 'gform_next_button', 'gform_previous_button', 'gform_savecontinue_link'] as $hook) {
-    add_filter($hook, $gformButton, 20);
-}
-
-/**
  * Keep Cookiebot's auto-blocking away from script modules and the import map.
  * Before consent it rewrites them, which breaks the Interactivity API: the
  * accordion's toggle finds no item ("reading 'isOpen'") and never opens.
