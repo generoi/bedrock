@@ -73,6 +73,46 @@ add_filter('wp_kses_allowed_html', function (array $tags) {
 add_filter('gform_disable_css', '__return_true');
 
 /**
+ * The CSP's nonce blocks inline event handlers, so Gravity Forms' submit,
+ * next, previous and save buttons lose their `onclick` and one listener makes
+ * the same call (AJAX submit, spinner, double-submit guard). Without it every
+ * click logs a CSP violation and Gravity Forms' "Unsupported submission flow".
+ * Priority 20, after a site's own button filter; a click a site's own handler
+ * already took (default prevented) is skipped.
+ */
+$gformButton = function (mixed $button): mixed {
+    if (! is_string($button) || ! str_contains($button, 'handleButtonClick')) {
+        return $button;
+    }
+
+    $html = new \WP_HTML_Tag_Processor($button);
+    while ($html->next_tag()) {
+        if ($html->get_attribute('onclick') === 'gform.submission.handleButtonClick(this);') {
+            $html->remove_attribute('onclick');
+            $html->set_attribute('data-gform-submit', true);
+        }
+    }
+
+    return $html->get_updated_html();
+};
+foreach (['gform_submit_button', 'gform_next_button', 'gform_previous_button', 'gform_savecontinue_link'] as $filter) {
+    add_filter($filter, $gformButton, 20);
+}
+
+add_action('gform_enqueue_scripts', function (): void {
+    static $added = false;
+
+    $added = $added || wp_add_inline_script('gform_gravityforms_theme', <<<'JS'
+        document.addEventListener('click', function (event) {
+            var button = event.target instanceof Element ? event.target.closest('[data-gform-submit]') : null;
+            if (button && !event.defaultPrevented && window.gform && window.gform.submission) {
+                window.gform.submission.handleButtonClick(button);
+            }
+        });
+        JS);
+});
+
+/**
  * Keep Cookiebot's auto-blocking away from script modules and the import map.
  * Before consent it rewrites them, which breaks the Interactivity API: the
  * accordion's toggle finds no item ("reading 'isOpen'") and never opens.
