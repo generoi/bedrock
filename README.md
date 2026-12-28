@@ -13,8 +13,8 @@ and Gravity Forms, hosted on Kinsta. The demo runs at
 Needs [DDEV](https://ddev.com), SSH access to the Kinsta site, and the
 FontAwesome Pro npm token in `~/.npmrc` (in the password manager; `.npmrc`
 points `@fortawesome` at its registry). PHP, Composer and Node versions:
-`composer.json` `config.platform.php` (8.5) and `.nvmrc`. If the host PHP is
-older, run Composer inside DDEV (`ddev composer …`).
+`composer.json` `config.platform.php` (8.5) and `.nvmrc`. Run Composer on the
+host: the container has no GitHub token for our private packages.
 
 ```sh
 # Clone into a directory named gdsbedrock: the DDEV project and hostname follow it
