@@ -183,7 +183,7 @@ remove_filter('comment_text', 'capital_P_dangit', 31);
 /**
  * Remove Yoast columns from Admin UI screen options by default.
  */
-add_filter('default_hidden_columns', function () {
+add_filter('default_hidden_columns', function (array $hidden) {
     $hidden[] = 'wpseo-score';
     $hidden[] = 'wpseo-score-readability';
 
