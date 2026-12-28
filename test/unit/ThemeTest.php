@@ -1,6 +1,7 @@
 <?php
 
 use App\Providers\SageServiceProvider;
+use Illuminate\Support\Facades\Blade;
 
 class ThemeTest extends WP_UnitTestCase
 {
@@ -54,5 +55,25 @@ class ThemeTest extends WP_UnitTestCase
         foreach (config('assets.async_scripts') as $handle) {
             $this->assertFalse(wp_scripts()->get_data($handle, 'strategy'), "{$handle} isn't deferred");
         }
+    }
+
+    public function test_polylang_localizes_home_url_in_blade()
+    {
+        // Polylang matches the file that calls home_url() against this list.
+        $caller = null;
+        add_filter('home_url', function ($url) use (&$caller) {
+            foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+                if ($frame['function'] === 'home_url') {
+                    $caller = $frame['file'];
+                }
+            }
+
+            return $url;
+        });
+        Blade::render("{{ home_url('/') }}");
+
+        $allowed = array_column(apply_filters('pll_home_url_white_list', []), 'file');
+        $this->assertNotEmpty($allowed);
+        $this->assertStringStartsWith($allowed[0].'/', $caller);
     }
 }

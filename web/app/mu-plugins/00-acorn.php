@@ -18,6 +18,8 @@ use Roots\Acorn\Application;
 use Roots\Acorn\Configuration\Middleware;
 use Roots\Acorn\Session\Middleware\StartSession as AcornStartSession;
 
+use function Roots\config;
+
 if (! is_blog_installed()) {
     return;
 }
@@ -61,6 +63,22 @@ add_filter('acorn/throw_error_exception', function ($throw, $e) {
 
     return $throw;
 }, 10, 2);
+
+/**
+ * Let Polylang add the language to `home_url('/')` in Blade templates.
+ *
+ * It only does so for calls from a file in the theme directory, but Acorn runs
+ * templates from their compiled copies outside it. Without this, a logo or
+ * search form in a translated page points to the default language. Polylang
+ * compares against the backtrace, where PHP has resolved symlinks (`current` on
+ * deployed sites).
+ */
+add_filter('pll_home_url_white_list', function (array $list) {
+    $compiled = config('view.compiled');
+    $list[] = ['file' => realpath($compiled) ?: $compiled];
+
+    return $list;
+});
 
 /**
  * Register providers, modify middleware and boot the application.
